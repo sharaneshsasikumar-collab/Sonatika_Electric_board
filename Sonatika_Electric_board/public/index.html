@@ -3,18 +3,37 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#022c22">
+  <meta name="theme-color" content="#FFF4B8">
   <meta name="description" content="Sonatika Electricity Board — Class XII Computer Science internal activity project.">
   <title>Sonatika Electricity Board</title>
   <link rel="icon" type="image/png" href="/assets/erasebg-transformed.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anek+Tamil:wght@400&family=Inter:wght@400;500;600;700&family=Lovers+Quarrel&family=Outfit:wght@500;600;700;800&family=Over+the+Rainbow&family=Playball&family=Qwigley&display=swap" rel="stylesheet">
+  <!-- Poppins (headings) + Inter (body) for the pastel theme; Anek Tamil for the Tamil landing page. -->
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Tamil:wght@400;600&family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <!-- styles.css = layout (original Figma build). theme.css = pastel liquid-glass skin, loaded last so it wins. -->
   <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/theme.css">
   <script src="/liquid-glass.js" defer></script>
+  <script src="/hero-glass.js" defer></script>
+  <script src="/media.js" defer></script>
   <script src="/app.js" defer></script>
 </head>
 <body>
+  <!-- Fixed, decorative background: soft pastel blobs + faint energy lines. Glass needs colour behind it. -->
+  <div class="ambient" aria-hidden="true">
+    <span class="blob blob-butter"></span>
+    <span class="blob blob-lime"></span>
+    <span class="blob blob-mint"></span>
+    <span class="blob blob-cream"></span>
+    <svg class="energy-lines" viewBox="0 0 1440 900" preserveAspectRatio="none">
+      <path d="M-20 210 C 240 120, 420 330, 720 220 S 1180 90, 1460 200"/>
+      <path d="M-20 520 C 300 420, 520 640, 820 520 S 1220 400, 1460 500"/>
+      <path d="M-20 780 C 260 700, 560 880, 860 760 S 1240 660, 1460 760"/>
+      <path class="bolt" d="M1180 90 l-38 92 h34 l-26 78 l70 -104 h-36 l30 -66 z"/>
+      <path class="bolt" d="M210 600 l-28 68 h25 l-19 58 l52 -77 h-27 l22 -49 z"/>
+    </svg>
+  </div>
   <a class="skip-link" href="#app">Skip to main content</a>
   <main id="app" tabindex="-1"><div class="boot-message">Preparing Sonatika…</div></main>
   <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
