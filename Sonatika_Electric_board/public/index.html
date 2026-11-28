@@ -1,42 +1,108 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#FFF4B8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#F5F5DC">
+  <meta name="color-scheme" content="light dark">
   <meta name="description" content="Sonatika Electricity Board — Class XII Computer Science internal activity project.">
   <title>Sonatika Electricity Board</title>
   <link rel="icon" type="image/png" href="/assets/erasebg-transformed.png">
+  <!-- Before the first paint: apply the saved theme and language so there is
+       no flash of the wrong colours or the wrong reading direction. -->
+  <script>
+    (function () {
+      var html = document.documentElement;
+      try {
+        var theme = localStorage.getItem('sonatika-theme');
+        if (theme === 'light' || theme === 'dark') html.dataset.theme = theme;
+        var lang = localStorage.getItem('sonatika-language');
+        if (!lang) {
+          var list = navigator.languages || [navigator.language || 'en'];
+          for (var i = 0; i < list.length; i++) { var b = String(list[i]).slice(0, 2).toLowerCase(); if (b === 'en' || b === 'ta' || b === 'ar') { lang = b; break; } }
+        }
+        if (lang === 'ta' || lang === 'ar') { html.lang = lang; html.dir = lang === 'ar' ? 'rtl' : 'ltr'; }
+      } catch (e) { /* storage blocked: defaults are fine */ }
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- Poppins (headings) + Inter (body) for the pastel theme; Anek Tamil for the Tamil landing page. -->
-  <link href="https://fonts.googleapis.com/css2?family=Anek+Tamil:wght@400;600&family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <!-- styles.css = layout (original Figma build). theme.css = pastel liquid-glass skin, loaded last so it wins. -->
-  <link rel="stylesheet" href="/styles.css">
-  <link rel="stylesheet" href="/theme.css">
+  <!-- Temporary Latin font (Roboto Flex) + script fallbacks. Loaded without blocking the page. -->
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@600;800&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700;800&family=Roboto+Flex:opsz,wght@8..144,400..800&display=swap">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@600;800&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700;800&family=Roboto+Flex:opsz,wght@8..144,400..800&display=swap"></noscript>
+  <!-- Design system, in order: tokens → type → shapes → components → glass buttons -->
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/typography.css">
+  <link rel="stylesheet" href="/css/shapes.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/liquid-glass.css">
+  <script src="/i18n.js" defer></script>
+  <script src="/motion.js" defer></script>
   <script src="/liquid-glass.js" defer></script>
-  <script src="/hero-glass.js" defer></script>
   <script src="/media.js" defer></script>
   <script src="/app.js" defer></script>
 </head>
 <body>
-  <!-- Fixed, decorative background: soft pastel blobs + faint energy lines. Glass needs colour behind it. -->
-  <div class="ambient" aria-hidden="true">
-    <span class="blob blob-butter"></span>
-    <span class="blob blob-lime"></span>
-    <span class="blob blob-mint"></span>
-    <span class="blob blob-cream"></span>
-    <svg class="energy-lines" viewBox="0 0 1440 900" preserveAspectRatio="none">
-      <path d="M-20 210 C 240 120, 420 330, 720 220 S 1180 90, 1460 200"/>
-      <path d="M-20 520 C 300 420, 520 640, 820 520 S 1220 400, 1460 500"/>
-      <path d="M-20 780 C 260 700, 560 880, 860 760 S 1240 660, 1460 760"/>
-      <path class="bolt" d="M1180 90 l-38 92 h34 l-26 78 l70 -104 h-36 l30 -66 z"/>
-      <path class="bolt" d="M210 600 l-28 68 h25 l-19 58 l52 -77 h-27 l22 -49 z"/>
-    </svg>
+  <a class="skip-link" href="#app" data-i18n="a11y.skip">Skip to main content</a>
+
+  <!-- Persistent top app bar: drawn once by app.js, never re-animated. -->
+  <div id="chrome" class="chrome"></div>
+
+  <div class="frame">
+    <!-- Persistent portal navigation (rail / bottom bar). -->
+    <div id="nav-host" class="nav-host" hidden></div>
+    <!-- Only this area changes between pages. -->
+    <main id="app" tabindex="-1"><div class="boot-message"><span class="shape-loader" role="img" aria-label="Loading"></span></div></main>
   </div>
-  <a class="skip-link" href="#app">Skip to main content</a>
-  <main id="app" tabindex="-1"><div class="boot-message">Preparing Sonatika…</div></main>
+
   <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
-  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="toast" class="snackbar" role="status" aria-live="polite"></div>
+
+  <!-- Icon sprite: <svg><use href="#i-name"/></svg>. Icons use currentColor. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <!-- SonatikaAurum: the currency symbol of Sonatika (STK) -->
+    <symbol id="i-aurum" viewBox="0 0 880 884"><path fill="currentColor" fill-rule="evenodd" d="M184.0,688.3 L184.0,694.7 L184.1,698.3 L184.3,701.2 L184.7,704.2 L185.2,707.2 L185.8,710.1 L186.6,713.0 L187.6,715.8 L188.7,718.6 L189.9,721.3 L191.2,724.0 L192.7,726.6 L194.3,729.1 L196.0,731.6 L197.9,733.9 L199.8,736.2 L201.9,738.4 L204.0,740.4 L206.3,742.4 L208.7,744.2 L211.1,746.0 L213.6,747.6 L216.3,749.0 L218.9,750.4 L221.7,751.6 L224.5,752.7 L227.3,753.6 L230.2,754.4 L233.1,755.1 L236.1,755.6 L239.0,756.0 L242.0,756.2 L245.5,756.3 L624.5,756.3 L628.0,756.2 L631.0,756.0 L633.9,755.6 L636.9,755.1 L639.8,754.4 L642.7,753.6 L645.5,752.7 L648.3,751.6 L651.1,750.4 L653.7,749.0 L656.4,747.6 L658.9,746.0 L661.3,744.2 L663.7,742.4 L666.0,740.4 L668.1,738.4 L670.2,736.2 L672.1,733.9 L674.0,731.6 L675.7,729.1 L677.3,726.6 L678.8,724.0 L680.1,721.3 L681.3,718.6 L682.4,715.8 L683.4,713.0 L684.2,710.1 L684.8,707.2 L685.3,704.2 L685.7,701.2 L685.9,698.3 L686.0,694.7 L686.0,524.3 L388.9,524.3 L375.2,523.6 L360.5,521.4 L346.2,517.8 L332.2,512.8 L318.8,506.5 L306.1,498.9 L294.2,490.0 L283.2,480.1 L273.2,469.1 L264.4,457.2 L256.8,444.5 L250.4,431.1 L245.5,417.1 L241.8,402.7 L239.7,388.1 L238.9,373.3 L239.7,358.5 L241.8,343.8 L245.5,329.4 L250.4,315.5 L256.8,302.1 L264.4,289.3 L273.2,277.4 L283.2,266.4 L294.2,256.5 L306.1,247.7 L318.8,240.0 L332.2,233.7 L346.2,228.7 L360.5,225.1 L375.2,222.9 L388.9,222.3 L600.0,222.3 L600.0,310.3 L391.1,310.3 L383.8,310.6 L377.7,311.5 L371.7,313.0 L365.9,315.1 L360.3,317.7 L355.0,320.9 L350.1,324.6 L345.5,328.7 L341.3,333.3 L337.7,338.3 L334.5,343.6 L331.8,349.2 L329.8,355.0 L328.3,361.0 L327.4,367.1 L327.1,373.3 L327.4,379.4 L328.3,385.5 L329.8,391.5 L331.8,397.3 L334.5,402.9 L337.7,408.2 L341.3,413.2 L345.5,417.8 L350.1,421.9 L355.0,425.6 L360.3,428.8 L365.9,431.4 L371.7,433.5 L377.7,435.0 L383.8,435.9 L391.1,436.3 L686.0,436.3 L686.0,110.3 L774.0,110.3 L774.0,436.3 L840.0,436.3 L840.0,524.3 L774.0,524.3 L774.0,695.8 L773.8,702.6 L773.3,709.9 L772.4,717.1 L771.2,724.3 L769.5,731.5 L767.6,738.5 L765.3,745.5 L762.7,752.3 L759.7,759.0 L756.4,765.5 L752.8,771.9 L748.9,778.0 L744.7,784.0 L740.2,789.8 L735.4,795.3 L730.4,800.6 L725.1,805.7 L719.5,810.4 L713.8,814.9 L707.8,819.2 L701.6,823.1 L695.2,826.7 L688.7,830.0 L682.0,832.9 L675.2,835.6 L668.3,837.9 L661.2,839.8 L654.1,841.4 L646.9,842.7 L639.6,843.6 L632.3,844.1 L625.5,844.3 L244.5,844.3 L237.7,844.1 L230.4,843.6 L223.1,842.7 L215.9,841.4 L208.8,839.8 L201.7,837.9 L194.8,835.6 L188.0,832.9 L181.3,830.0 L174.8,826.7 L168.4,823.1 L162.2,819.2 L156.2,814.9 L150.5,810.4 L144.9,805.7 L139.6,800.6 L134.6,795.3 L129.8,789.8 L125.3,784.0 L121.1,778.0 L117.2,771.9 L113.6,765.5 L110.3,759.0 L107.3,752.3 L104.7,745.5 L102.4,738.5 L100.5,731.5 L98.8,724.3 L97.6,717.1 L96.7,709.9 L96.2,702.6 L96.0,695.8 L96.0,688.3 L40.0,688.3 L40.0,622.3 L96.0,622.3 L96.0,568.3 L40.0,568.3 L40.0,502.3 L96.0,502.3 L184.0,502.3 L240.0,502.3 L240.0,568.3 L184.0,568.3 L184.0,622.3 L240.0,622.3 L240.0,688.3 L184.0,688.3Z M243.6,69.8 L354.7,40.0 L376.4,120.8 L265.3,150.5 L243.6,69.8Z"/></symbol>
+    <!-- Material-style icons, 24 × 24 -->
+    <symbol id="i-home" viewBox="0 0 24 24"><path fill="currentColor" d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></symbol>
+    <symbol id="i-person" viewBox="0 0 24 24"><path fill="currentColor" d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></symbol>
+    <symbol id="i-person_add" viewBox="0 0 24 24"><path fill="currentColor" d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></symbol>
+    <symbol id="i-group" viewBox="0 0 24 24"><path fill="currentColor" d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></symbol>
+    <symbol id="i-bar_chart" viewBox="0 0 24 24"><path fill="currentColor" d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z"/></symbol>
+    <symbol id="i-receipt" viewBox="0 0 24 24"><path fill="currentColor" d="M18 17H6v-2h12v2zm0-4H6v-2h12v2zm0-4H6V7h12v2zM3 22l1.5-1.5L6 22l1.5-1.5L9 22l1.5-1.5L12 22l1.5-1.5L15 22l1.5-1.5L18 22l1.5-1.5L21 22V2l-1.5 1.5L18 2l-1.5 1.5L15 2l-1.5 1.5L12 2l-1.5 1.5L9 2 7.5 3.5 6 2 4.5 3.5 3 2v20z"/></symbol>
+    <symbol id="i-calculate" viewBox="0 0 24 24"><path fill="currentColor" d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-6 4.5h5V9h-5V7.5zm0 7h5V16h-5v-1.5zm0 2.5h5v1.5h-5V17zM6 8.25h2v-2h1.5v2h2v1.5h-2v2H8v-2H6v-1.5zm.4 6.29 1.06-1.06 1.41 1.41 1.41-1.41 1.06 1.06L9.93 16l1.41 1.41-1.06 1.06-1.41-1.41-1.41 1.41-1.06-1.06L7.81 16l-1.41-1.46z"/></symbol>
+    <symbol id="i-table" viewBox="0 0 24 24"><path fill="currentColor" d="M10 10.02h5V21h-5zM17 21h3c1.1 0 2-.9 2-2v-9h-5v11zm3-18H5c-1.1 0-2 .9-2 2v3h19V5c0-1.1-.9-2-2-2zM3 19c0 1.1.9 2 2 2h3V10H3v9z"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></symbol>
+    <symbol id="i-more_horiz" viewBox="0 0 24 24"><path fill="currentColor" d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></symbol>
+    <symbol id="i-public" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></symbol>
+    <symbol id="i-add" viewBox="0 0 24 24"><path fill="currentColor" d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></symbol>
+    <symbol id="i-credit_card" viewBox="0 0 24 24"><path fill="currentColor" d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></symbol>
+    <symbol id="i-login" viewBox="0 0 24 24"><path fill="currentColor" d="M11 7 9.6 8.4l2.6 2.6H2v2h10.2l-2.6 2.6L11 17l5-5-5-5zm9 12h-8v2h8c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-8v2h8v14z"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path fill="currentColor" d="m17 7-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></symbol>
+    <symbol id="i-light_mode" viewBox="0 0 24 24"><path fill="currentColor" d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM11 1h2v3h-2zm0 19h2v3h-2zM1 11h3v2H1zm19 0h3v2h-3zM4.22 5.64l1.42-1.42 2.12 2.12-1.42 1.42zm12.02 12.02 1.42-1.42 2.12 2.12-1.42 1.42zm0-11.32 2.12-2.12 1.42 1.42-2.12 2.12zM4.22 18.36l2.12-2.12 1.42 1.42-2.12 2.12z"/></symbol>
+    <symbol id="i-dark_mode" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path fill="currentColor" d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"/></symbol>
+    <symbol id="i-account_balance" viewBox="0 0 24 24"><path fill="currentColor" d="M4 10v7h3v-7H4zm6 0v7h3v-7h-3zM2 22h19v-3H2v3zm14-12v7h3v-7h-3zm-4.5-9L2 6v2h19V6l-9.5-5z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><path fill="currentColor" d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zM9 8V6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9z"/></symbol>
+    <symbol id="i-eco" viewBox="0 0 24 24"><path fill="currentColor" d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z"/></symbol>
+    <symbol id="i-trending_up" viewBox="0 0 24 24"><path fill="currentColor" d="m16 6 2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/></symbol>
+    <symbol id="i-air" viewBox="0 0 24 24"><path fill="currentColor" d="M14.5 17c0 1.65-1.35 3-3 3s-3-1.35-3-3h2c0 .55.45 1 1 1s1-.45 1-1-.45-1-1-1H2v-2h9.5c1.65 0 3 1.35 3 3zM19 6.5C19 4.57 17.43 3 15.5 3S12 4.57 12 6.5h2c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5S16.33 8 15.5 8H2v2h13.5c1.93 0 3.5-1.57 3.5-3.5zm-.5 4.5H2v2h16.5c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5v2c1.93 0 3.5-1.57 3.5-3.5S20.43 11 18.5 11z"/></symbol>
+    <symbol id="i-memory" viewBox="0 0 24 24"><path fill="currentColor" d="M15 9H9v6h6V9zm-2 4h-2v-2h2v2zm8-2V9h-2V7c0-1.1-.9-2-2-2h-2V3h-2v2h-2V3H9v2H7c-1.1 0-2 .9-2 2v2H3v2h2v2H3v2h2v2c0 1.1.9 2 2 2h2v2h2v-2h2v2h2v-2h2c1.1 0 2-.9 2-2v-2h2v-2h-2v-2h2zm-4 6H7V7h10v10z"/></symbol>
+    <symbol id="i-arrow_forward" viewBox="0 0 24 24"><path fill="currentColor" d="m12 4-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></symbol>
+    <symbol id="i-arrow_back" viewBox="0 0 24 24"><path fill="currentColor" d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><path fill="currentColor" d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10z"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path fill="currentColor" d="M7 2v11h3v9l7-12h-4l4-8z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path fill="currentColor" d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></symbol>
+    <symbol id="i-check_circle" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></symbol>
+    <symbol id="i-schedule" viewBox="0 0 24 24"><path fill="currentColor" d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></symbol>
+    <symbol id="i-error" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></symbol>
+    <symbol id="i-delete" viewBox="0 0 24 24"><path fill="currentColor" d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path fill="currentColor" d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 0 0 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path fill="currentColor" d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path fill="currentColor" d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5v14l11-7z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></symbol>
+    <symbol id="i-pip" viewBox="0 0 24 24"><path fill="currentColor" d="M19 11h-8v6h8v-6zm4 8V4.98C23 3.88 22.1 3 21 3H3c-1.1 0-2 .88-2 1.98V19c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2zm-2 .02H3V4.97h18v14.05z"/></symbol>
+  </svg>
 </body>
 </html>
