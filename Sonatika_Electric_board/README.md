@@ -126,3 +126,31 @@ Run `npm run check` and `npm test` for validation. Tests cover SQLite server
 restarts and independent client requests, browser ledger behavior, and PostgreSQL
 schema/import/query persistence using the PGlite PostgreSQL engine. They do not
 provision a Neon account or verify the live Render deployment.
+
+## Design system: Material 3 Expressive + liquid-glass buttons
+
+The website follows Google's Material 3 Expressive design language. Only the buttons are liquid glass. Every page works in English, Tamil and Arabic (right-to-left).
+
+| File | What it does |
+| --- | --- |
+| `public/css/tokens.css` | Brand colours (top of file), M3 tonal palettes and colour roles, light/dark themes, shape, spacing, spring easings |
+| `public/css/typography.css` | Font slots (`FILL IN: MY FONTS`), Tamil/Arabic fallbacks, M3 type scale |
+| `public/css/shapes.css` | Morphable M3 Expressive shapes (cookie, clover, burst, …) and the shape-morphing loader |
+| `public/css/components.css` | All M3 components and page layouts, written with logical properties for RTL |
+| `public/css/liquid-glass.css` | The glass buttons (refraction layer, light layer, label) and sliding glass pill |
+| `public/liquid-glass.js` | Lens displacement maps, chromatic dispersion and the spring-driven pill |
+| `public/motion.js` | View Transitions page changes (fade-through) and the once-per-session entrance |
+| `public/i18n.js`, `public/locales/*.json` | Translations, `lang`/`dir`, number and date formatting |
+| `scripts/generate-design-tokens.mjs` | Generates spring easings and shape polygons (`npm run tokens`) |
+
+- **Your colours:** edit the six `--brand-*` lines at the top of `public/css/tokens.css`. Every role in light and dark mode is derived from them.
+- **Your fonts:** see `public/assets/fonts/README.txt`.
+- **Currency:** amounts use the SonatikaAurum symbol (`#i-aurum` in `index.html`, also `public/assets/aurum.svg`). Screen readers hear "STK".
+
+### Test the languages
+
+- Use the **EN · தமிழ் · العربية** switch in the top bar. The choice is saved in `localStorage` (`sonatika-language`).
+- To test the first-visit default, clear site data and set the browser language to Tamil or Arabic.
+- **Arabic:** the whole layout mirrors. The navigation moves to the right and arrows flip. Numbers, logos and video controls do not flip.
+- **Tamil:** check long words at 360 px width in DevTools device mode.
+- `ta.json` and `ar.json` start with `"_review": true` as a reminder to have them checked by a native speaker.

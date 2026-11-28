@@ -1,51 +1,55 @@
 /* =====================================================================
    media.js — videos on the landing page
    ---------------------------------------------------------------------
-   1. Hero background video: adds an accessible pause/play glass button.
-   2. "Watch & Learn" section: builds a glass card for every video in
-      the VIDEOS list below, lazy-loads them when they scroll into view.
-   3. Lightbox: clicking a card opens a glass <dialog> player
-      (Esc or a click outside closes it).
-   4. Mini-player: scrolling away while a video plays (or pressing
-      "Mini player") shrinks it into a floating glass player.
+   1. Hero background video: an accessible pause/play glass button.
+   2. "Watch & Learn": an M3 card for every video in VIDEOS below, with
+      thumbnails lazy-loaded when they scroll into view.
+   3. Lightbox: a solid M3 <dialog> player (Esc or a click outside closes it).
+   4. Mini-player: scrolling while a video plays (or pressing "Mini player")
+      shrinks it into a floating player.
+   All text comes from the language files (keys under "media.").
    Only presentation code lives here; it never touches app data.
    ===================================================================== */
 (() => {
   'use strict';
 
-  /* ✏️ EDIT ME — one entry per video. Titles/descriptions are placeholders
-     based on the file names; change them freely. To add a video, copy an
-     entry, point `src` at the new file, and create its poster + .vtt. */
+  /* ✏️ EDIT ME: one entry per video. Titles and descriptions live in
+     locales/*.json under media.videos.<key>. To add a video, copy an entry,
+     point `src` at the file, add a poster + .vtt, and add the text keys. */
   const VIDEOS = [
     {
+      key: 'heroCity',
       src: '/assets/hero-city.mp4',
       poster: '/assets/videos/hero-city-poster.jpg',
       captions: '/assets/videos/hero-city.en.vtt',
-      title: 'Hero City: How the Grid Reaches Every Home',
-      description: 'Follow Sonatika’s high-voltage lines from the hills, across the farmland, into the city.',
-      duration: '0:30',
+      duration: 30,
     },
   ];
 
+  const t = (key, params) => window.SonatikaI18n?.t(key, params) ?? key;
+  const num = n => window.SonatikaI18n?.formatNumber(n) ?? String(n);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
-  const glassSync = () => window.SonatikaGlass?.sync();
-  const formatTime = seconds => `${Math.floor(seconds / 60)}:${String(Math.round(seconds % 60)).padStart(2, '0')}`;
+  const icon = name => `<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-${name}"/></svg>`;
+  // Durations keep Western digits like every other number on the site.
+  const formatTime = seconds => `${num(Math.floor(seconds / 60))}:${String(Math.round(seconds % 60)).padStart(2, '0')}`;
   const escapeHtml = text => String(text).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const title = video => t(`media.videos.${video.key}.title`);
+  const description = video => t(`media.videos.${video.key}.description`);
 
   /* ---- 1. Hero video pause / play toggle ----------------------------- */
   function setupHeroToggle() {
-    const hero = document.querySelector('.landing-hero');
+    const hero = document.querySelector('.hero');
     const video = hero?.querySelector(':scope>video.hero-bg');
     if (!video || hero.querySelector('.hero-video-toggle')) return;
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'btn btn-ghost hero-video-toggle';
+    button.className = 'btn-outlined btn-small hero-video-toggle';
     const update = () => {
       const playing = !video.paused;
-      button.textContent = playing ? '❚❚  Pause video' : '▶  Play video';
+      button.innerHTML = `${icon(playing ? 'pause' : 'play')}<span>${t(playing ? 'media.pause' : 'media.play')}</span>`;
       button.setAttribute('aria-pressed', String(!playing));
-      button.setAttribute('aria-label', playing ? 'Pause background video' : 'Play background video');
+      button.setAttribute('aria-label', t(playing ? 'media.pauseLabel' : 'media.playLabel'));
     };
     button.addEventListener('click', () => (video.paused ? video.play().catch(() => {}) : video.pause()));
     video.addEventListener('play', update);
@@ -53,13 +57,11 @@
     hero.append(button);
     update();
   }
-  // If the visitor turns on "reduce motion" while the page is open, stop the hero video.
   reducedMotion.addEventListener('change', () => {
-    if (reducedMotion.matches) document.querySelector('.landing-hero>video.hero-bg')?.pause();
+    if (reducedMotion.matches) document.querySelector('.hero>video.hero-bg')?.pause();
   });
 
   /* ---- 2. Watch & Learn cards ---------------------------------------- */
-  // Thumbnails only download their metadata once they are near the viewport.
   const lazy = new IntersectionObserver(entries => {
     for (const { isIntersecting, target } of entries) {
       if (!isIntersecting) continue;
@@ -74,25 +76,23 @@
     if (!grid || grid.dataset.ready) return;
     grid.dataset.ready = 'true';
     grid.innerHTML = VIDEOS.map((video, index) => `
-      <article class="video-card" data-video-card="${index}">
+      <article class="card video-card morph-host" data-video-card="${index}">
         <div class="video-thumb">
           <video muted playsinline preload="none" poster="${video.poster}" data-src="${video.src}" tabindex="-1" aria-hidden="true"></video>
-          <span class="video-play-icon" aria-hidden="true">▶</span>
-          <span class="video-duration" data-duration>${escapeHtml(video.duration)}</span>
+          <span class="video-play-icon shape shape-cookie shape-morph" aria-hidden="true">${icon('play')}</span>
+          <span class="video-duration" data-duration>${formatTime(video.duration)}</span>
         </div>
-        <h3>${escapeHtml(video.title)}</h3>
-        <p>${escapeHtml(video.description)}</p>
-        <button type="button" class="btn btn-primary btn-small" aria-label="Watch video: ${escapeHtml(video.title)}">▶ WATCH NOW</button>
+        <h3 class="title-l">${escapeHtml(title(video))}</h3>
+        <p class="body-m">${escapeHtml(description(video))}</p>
+        <button type="button" class="btn-filled btn-small" aria-label="${escapeHtml(t('media.watchLabel', { title: title(video) }))}">${icon('play')}${t('media.watch')}</button>
       </article>`).join('');
 
     grid.querySelectorAll('.video-card').forEach(card => {
       const thumb = card.querySelector('video');
       lazy.observe(thumb);
-      // Real duration replaces the placeholder once metadata arrives.
       thumb.addEventListener('loadedmetadata', () => {
         if (Number.isFinite(thumb.duration)) card.querySelector('[data-duration]').textContent = formatTime(thumb.duration);
       });
-      // Silent preview on mouse hover (skipped for touch and reduced motion).
       card.addEventListener('pointerenter', () => {
         if (!finePointer.matches || reducedMotion.matches || !thumb.src) return;
         thumb.play().catch(() => {});
@@ -101,7 +101,6 @@
     });
   }
 
-  // A click anywhere on a card (or Enter on its button) opens the player.
   document.addEventListener('click', event => {
     const card = event.target.closest('[data-video-card]');
     if (card) openPlayer(Number(card.dataset.videoCard));
@@ -114,19 +113,29 @@
   modal.innerHTML = `
     <div class="video-modal-inner">
       <div class="video-modal-head">
-        <h2 id="video-modal-title"></h2>
+        <h2 class="title-l" id="video-modal-title"></h2>
         <div class="video-modal-actions">
-          <button type="button" class="btn btn-ghost btn-small" data-video-dock>⧉ MINI PLAYER</button>
-          <button type="button" class="close" data-video-close aria-label="Close video">×</button>
+          <button type="button" class="btn-outlined btn-small" data-video-dock></button>
+          <button type="button" class="icon-btn btn-text close" data-video-close></button>
         </div>
       </div>
       <video controls playsinline preload="metadata"></video>
-      <p></p>
+      <p class="body-m"></p>
     </div>`;
   const player = modal.querySelector('video');
   const modalInner = modal.querySelector('.video-modal-inner');
   const modalCaption = modal.querySelector('p');
   let current = null;
+
+  // Labels are refreshed every time the player opens, so they follow the language.
+  function labelPlayer() {
+    modal.querySelector('[data-video-dock]').innerHTML = `${icon('pip')}${t('media.mini')}`;
+    const close = modal.querySelector('[data-video-close]');
+    close.innerHTML = icon('close');
+    close.setAttribute('aria-label', t('media.close'));
+    mini.setAttribute('aria-label', t('media.miniLabel'));
+    mini.querySelector('[data-mini-close]').setAttribute('aria-label', t('media.miniClose'));
+  }
 
   function loadVideo(video) {
     current = video;
@@ -140,23 +149,21 @@
     const video = VIDEOS[index];
     if (!video) return;
     closeMini(false);
+    labelPlayer();
     if (player.parentElement !== modalInner) modalCaption.before(player);
     if (current !== video) loadVideo(video);
-    modal.querySelector('h2').textContent = video.title;
-    modalCaption.textContent = video.description;
+    modal.querySelector('h2').textContent = title(video);
+    modalCaption.textContent = description(video);
     if (!modal.open) modal.showModal();
     player.play().catch(() => {});
   }
 
   modal.addEventListener('click', event => {
-    if (event.target === modal) modal.close();                       // click outside the glass panel
+    if (event.target === modal) modal.close();
     if (event.target.closest('[data-video-close]')) modal.close();
     if (event.target.closest('[data-video-dock]')) dock();
   });
-  // 'close' fires asynchronously, so check where the video lives rather than a flag.
   modal.addEventListener('close', () => { if (player.parentElement !== mini) player.pause(); });
-  // A modal blocks page scrolling, so a scroll gesture while the video
-  // plays means "keep watching, let me browse": shrink to the mini-player.
   const scrollAway = () => { if (modal.open && !player.paused) dock(); };
   modal.addEventListener('wheel', scrollAway, { passive: true });
   modal.addEventListener('touchmove', scrollAway, { passive: true });
@@ -165,13 +172,11 @@
   const mini = document.createElement('div');
   mini.className = 'mini-player';
   mini.setAttribute('role', 'region');
-  mini.setAttribute('aria-label', 'Mini video player');
-  mini.innerHTML = `<div class="mini-player-head"><span></span><button type="button" class="close" data-mini-close aria-label="Close mini player">×</button></div>`;
+  mini.innerHTML = `<div class="mini-player-head"><span></span><button type="button" class="icon-btn btn-text close" data-mini-close>${icon('close')}</button></div>`;
   mini.addEventListener('click', event => { if (event.target.closest('[data-mini-close]')) closeMini(true); });
 
   function dock() {
-    // Moving the element in the same task keeps the video playing.
-    mini.querySelector('span').textContent = current?.title || 'Now playing';
+    mini.querySelector('span').textContent = current ? title(current) : t('media.nowPlaying');
     mini.append(player);
     modal.close();
     mini.classList.add('show');
@@ -186,7 +191,6 @@
   }
 
   document.body.append(modal, mini);
-  glassSync();   // give the new buttons the liquid-glass treatment
 
   /* ---- Watch the single-page app for the landing page being drawn ---- */
   function scan() { renderGrid(); setupHeroToggle(); }

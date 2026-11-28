@@ -1,0 +1,156 @@
+/* =====================================================================
+   typography.css — fonts and the Material 3 Expressive type scale
+   ---------------------------------------------------------------------
+   1. Your font files      ← fill in when you have them
+   2. Font stacks with Tamil / Arabic fallbacks
+   3. M3 type scale tokens (display / headline / title / body / label)
+   4. Per-language tuning (:lang(ta), :lang(ar))
+   ===================================================================== */
+
+/* ---------------------------------------------------------------------
+   1. YOUR FONT FILES
+   Drop the files in  public/assets/fonts/  (woff2 first, woff optional),
+   rename "MyDisplayFont" / "MyBodyFont" below to the real names, then
+   remove the comment markers around the @font-face blocks.
+   They are commented out until then so the browser does not request
+   missing files (that would show 404 errors in the console).
+   --------------------------------------------------------------------- */
+/*
+@font-face {
+  font-family: "MyDisplayFont";
+  src: url("/assets/fonts/MyDisplayFont-Bold.woff2") format("woff2"),
+       url("/assets/fonts/MyDisplayFont-Bold.woff") format("woff");
+  font-weight: 600 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "MyBodyFont";
+  src: url("/assets/fonts/MyBodyFont-Regular.woff2") format("woff2"),
+       url("/assets/fonts/MyBodyFont-Regular.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "MyBodyFont";
+  src: url("/assets/fonts/MyBodyFont-SemiBold.woff2") format("woff2"),
+       url("/assets/fonts/MyBodyFont-SemiBold.woff") format("woff");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+*/
+
+/* ---------------------------------------------------------------------
+   2. FONT STACKS
+   Latin fonts usually have no Tamil or Arabic letters. The browser picks
+   fonts PER CHARACTER, so listing Noto Sans Tamil / Noto Sans Arabic after
+   the Latin font means Tamil and Arabic text automatically get a proper
+   font. Google Fonts serves them with unicode-range, so a visitor only
+   downloads the Tamil or Arabic font if that script is on the page.
+   "Roboto Flex" is a temporary stand-in until your fonts are added.
+   --------------------------------------------------------------------- */
+:root {
+  /* ===== FILL IN: MY FONTS ===== */
+  --font-display: "MyDisplayFont", "Roboto Flex", "Noto Kufi Arabic", "Noto Sans Tamil", system-ui, sans-serif;  /* big expressive headlines   */
+  --font-body:    "MyBodyFont", "Roboto Flex", "Noto Sans Arabic", "Noto Sans Tamil", system-ui, sans-serif;     /* paragraphs, labels, buttons */
+  /* ============================== */
+  --font-mono: ui-monospace, "Cascadia Code", "Roboto Mono", monospace;
+}
+
+/* ---------------------------------------------------------------------
+   3. M3 EXPRESSIVE TYPE SCALE
+   Expressive = big, bold, tightly tracked display/headline text with a
+   strong size contrast against calm body text.
+   Each role has size / line-height / weight / tracking tokens.
+   --------------------------------------------------------------------- */
+:root {
+  --display-l-size: clamp(2.75rem, 1.6rem + 4.6vw, 4.5rem);   --display-l-line: 1.05;  --display-l-weight: 800;  --display-l-track: -0.025em;
+  --display-m-size: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);     --display-m-line: 1.08;  --display-m-weight: 800;  --display-m-track: -0.02em;
+  --display-s-size: clamp(2rem, 1.5rem + 2vw, 2.75rem);       --display-s-line: 1.12;  --display-s-weight: 750;  --display-s-track: -0.015em;
+
+  --headline-l-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.25rem); --headline-l-line: 1.18; --headline-l-weight: 750; --headline-l-track: -0.01em;
+  --headline-m-size: clamp(1.5rem, 1.3rem + 0.9vw, 1.875rem); --headline-m-line: 1.22; --headline-m-weight: 700; --headline-m-track: -0.005em;
+  --headline-s-size: 1.5rem;                                   --headline-s-line: 1.3;  --headline-s-weight: 700; --headline-s-track: 0;
+
+  --title-l-size: 1.375rem;  --title-l-line: 1.3;   --title-l-weight: 650;  --title-l-track: 0;
+  --title-m-size: 1rem;      --title-m-line: 1.5;   --title-m-weight: 650;  --title-m-track: 0.01em;
+  --title-s-size: 0.875rem;  --title-s-line: 1.45;  --title-s-weight: 650;  --title-s-track: 0.01em;
+
+  --body-l-size: 1rem;       --body-l-line: 1.55;   --body-l-weight: 400;   --body-l-track: 0.01em;
+  --body-m-size: 0.875rem;   --body-m-line: 1.5;    --body-m-weight: 400;   --body-m-track: 0.015em;
+  --body-s-size: 0.75rem;    --body-s-line: 1.45;   --body-s-weight: 400;   --body-s-track: 0.025em;
+
+  --label-l-size: 0.875rem;  --label-l-line: 1.4;   --label-l-weight: 600;  --label-l-track: 0.01em;
+  --label-m-size: 0.75rem;   --label-m-line: 1.35;  --label-m-weight: 600;  --label-m-track: 0.03em;
+  --label-s-size: 0.6875rem; --label-s-line: 1.3;   --label-s-weight: 600;  --label-s-track: 0.04em;
+}
+
+/* Utility classes for each role */
+.display-l  { font: var(--display-l-weight) var(--display-l-size)/var(--display-l-line) var(--font-display); letter-spacing: var(--display-l-track); }
+.display-m  { font: var(--display-m-weight) var(--display-m-size)/var(--display-m-line) var(--font-display); letter-spacing: var(--display-m-track); }
+.display-s  { font: var(--display-s-weight) var(--display-s-size)/var(--display-s-line) var(--font-display); letter-spacing: var(--display-s-track); }
+.headline-l { font: var(--headline-l-weight) var(--headline-l-size)/var(--headline-l-line) var(--font-display); letter-spacing: var(--headline-l-track); }
+.headline-m { font: var(--headline-m-weight) var(--headline-m-size)/var(--headline-m-line) var(--font-display); letter-spacing: var(--headline-m-track); }
+.headline-s { font: var(--headline-s-weight) var(--headline-s-size)/var(--headline-s-line) var(--font-display); letter-spacing: var(--headline-s-track); }
+.title-l    { font: var(--title-l-weight) var(--title-l-size)/var(--title-l-line) var(--font-body); letter-spacing: var(--title-l-track); }
+.title-m    { font: var(--title-m-weight) var(--title-m-size)/var(--title-m-line) var(--font-body); letter-spacing: var(--title-m-track); }
+.title-s    { font: var(--title-s-weight) var(--title-s-size)/var(--title-s-line) var(--font-body); letter-spacing: var(--title-s-track); }
+.body-l     { font: var(--body-l-weight) var(--body-l-size)/var(--body-l-line) var(--font-body); letter-spacing: var(--body-l-track); }
+.body-m     { font: var(--body-m-weight) var(--body-m-size)/var(--body-m-line) var(--font-body); letter-spacing: var(--body-m-track); }
+.body-s     { font: var(--body-s-weight) var(--body-s-size)/var(--body-s-line) var(--font-body); letter-spacing: var(--body-s-track); }
+.label-l    { font: var(--label-l-weight) var(--label-l-size)/var(--label-l-line) var(--font-body); letter-spacing: var(--label-l-track); }
+.label-m    { font: var(--label-m-weight) var(--label-m-size)/var(--label-m-line) var(--font-body); letter-spacing: var(--label-m-track); }
+.label-s    { font: var(--label-s-weight) var(--label-s-size)/var(--label-s-line) var(--font-body); letter-spacing: var(--label-s-track); }
+
+html {
+  font-family: var(--font-body);
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  font: var(--body-l-weight) var(--body-l-size)/var(--body-l-line) var(--font-body);
+  letter-spacing: var(--body-l-track);
+  -webkit-font-smoothing: antialiased;
+  font-optical-sizing: auto;
+}
+h1, h2, h3 { font-family: var(--font-display); margin: 0; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+
+/* Amounts and meter numbers line up in columns */
+.num, .money { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ---------------------------------------------------------------------
+   4. PER-LANGUAGE TUNING
+   Tamil: taller letters with stacked vowel signs, so it needs more
+   line-height, and negative tracking would crush the glyphs.
+   Arabic: letters JOIN, so any letter-spacing breaks the words apart.
+   Both scripts prefer their own font first for better spacing.
+   --------------------------------------------------------------------- */
+:lang(ta) {
+  --font-display: "Noto Sans Tamil", "MyDisplayFont", "Roboto Flex", system-ui, sans-serif;
+  --font-body: "Noto Sans Tamil", "MyBodyFont", "Roboto Flex", system-ui, sans-serif;
+  line-height: 1.65;
+}
+:lang(ta) :is(h1, h2, h3, [class*="display-"], [class*="headline-"], [class*="title-"], [class*="label-"]),
+:lang(ta) :is(h1, h2, h3) {
+  letter-spacing: 0 !important;
+  line-height: 1.4;
+}
+:lang(ta) :is(p, li, td, .body-l, .body-m, .body-s) { line-height: 1.7; }
+/* Tamil words are long: display sizes come down a step so headlines wrap gracefully on phones */
+:lang(ta) .display-l { font-size: clamp(1.5rem, 0.5rem + 4.2vw, 3.5rem); }
+:lang(ta) .display-m { font-size: clamp(1.75rem, 1.2rem + 2.2vw, 2.75rem); }
+:lang(ta) .display-s { font-size: clamp(1.625rem, 1.2rem + 1.6vw, 2.25rem); }
+:lang(ta) .headline-l { font-size: clamp(1.5rem, 1.25rem + 1vw, 1.875rem); }
+
+:lang(ar) {
+  --font-display: "Noto Kufi Arabic", "MyDisplayFont", "Roboto Flex", system-ui, sans-serif;
+  --font-body: "Noto Sans Arabic", "MyBodyFont", "Roboto Flex", system-ui, sans-serif;
+}
+:lang(ar),
+:lang(ar) * { letter-spacing: 0 !important; }
+:lang(ar) :is(h1, h2, h3) { line-height: 1.35; }
+:lang(ar) :is(p, li, td) { line-height: 1.7; }

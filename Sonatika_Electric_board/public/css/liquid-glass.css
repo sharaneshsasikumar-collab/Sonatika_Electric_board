@@ -1,0 +1,295 @@
+/* =====================================================================
+   liquid-glass.css — LIQUID GLASS, FOR BUTTONS ONLY
+   ---------------------------------------------------------------------
+   Every <button> on the site is a clear glass lens. Everything else
+   (cards, inputs, chips, dialogs) is solid Material 3.
+   Opt-out: add class "no-glass" (used by menu items).
+
+   Layers inside one button (bottom → top):
+     ::before  REFRACTION  backdrop-filter bends what is behind the button
+                           (SVG filter made by liquid-glass.js, Chromium)
+     ::after   LIGHT       specular highlight that follows the pointer,
+                           curved top shine, bright rim, inner shadow,
+                           faint rainbow (dispersion) edge
+     content   LABEL       the text/icon itself — never filtered, so it is
+                           never distorted and keeps its contrast
+
+   Why no JS-added classes? The old version added ".liquid-button" AFTER
+   the browser had already drawn each new button. The glass layer then
+   animated from its old off-screen position — that was the "buttons fly
+   in from outside" bug. Styling the plain "button" selector means a new
+   button is drawn in its final state immediately.
+   ===================================================================== */
+
+/* :where() gives this base rule zero specificity, so variant classes such as
+   .btn-filled or .icon-btn always win without needing !important. */
+:where(button:not(.no-glass)) {
+  /* Tunables (liquid-glass.js sets --lg-f / --lg-f2 per button size) */
+  --mx: 30%;                       /* pointer-following highlight position */
+  --my: 0%;
+  --lg-tint: var(--glass-tint-clear);
+  --lg-label: var(--md-sys-color-on-surface);
+  --lg-glow: color-mix(in srgb, var(--md-sys-color-primary) 22%, transparent);
+  --lg-rim: var(--glass-rim);
+
+  position: relative;
+  isolation: isolate;               /* keeps the glass layers under the label */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-block-size: var(--touch-target);
+  min-inline-size: var(--touch-target);
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--shape-full);
+  background: transparent;
+  color: var(--lg-label);
+  font: var(--label-l-weight) var(--label-l-size)/1.25 var(--font-body);
+  letter-spacing: var(--label-l-track);
+  text-align: center;
+  text-shadow: var(--glass-text-shadow);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  scale: 1;
+  transition:
+    scale var(--md-spring-default-spatial-duration) var(--md-spring-default-spatial),
+    color var(--md-spring-default-effects-duration) var(--md-spring-default-effects);
+}
+
+/* --- Refraction layer --------------------------------------------------- */
+button:not(.no-glass)::before,
+.liquid-lens {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--lg-tint);
+  /* Safari / Firefox fallback: crystal-clear with a hint of frost. */
+  -webkit-backdrop-filter: blur(1.5px) saturate(160%) brightness(1.05);
+  backdrop-filter: blur(1.5px) saturate(160%) brightness(1.05);
+  /* gentle caustic glow under the glass */
+  box-shadow: 0 6px 18px -6px var(--lg-glow), 0 1px 2px rgb(0 0 0 / 0.08);
+  transform-origin: center;
+  transition: transform var(--md-spring-fast-spatial-duration) var(--md-spring-fast-spatial);
+}
+/* Chromium: the real lens. --lg-f is an SVG filter with a lens-shaped
+   displacement map + chromatic dispersion (see liquid-glass.js). */
+html.lg-refract button:not(.no-glass)::before,
+html.lg-refract .liquid-lens {
+  backdrop-filter: var(--lg-f, blur(1px)) saturate(160%) brightness(1.05);
+}
+html.lg-refract button:not(.no-glass):is(:hover, .lg-pulse)::before,
+html.lg-refract .liquid-lens.is-moving {
+  backdrop-filter: var(--lg-f2, var(--lg-f, blur(1px))) saturate(170%) brightness(1.07);
+}
+
+/* --- Light layer -------------------------------------------------------- */
+button:not(.no-glass)::after,
+.liquid-lens::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    /* highlight that follows the pointer (--mx / --my) */
+    radial-gradient(120% 140% at var(--mx) var(--my), rgb(255 255 255 / 0.42), rgb(255 255 255 / 0.08) 38%, transparent 62%),
+    /* curved specular streak along the top edge */
+    radial-gradient(70% 55% at 50% -12%, rgb(255 255 255 / 0.55), transparent 70%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.8),            /* thin bright rim on top */
+    inset 0 0 0 1px var(--lg-rim),                   /* glass edge */
+    inset 0 -6px 10px -6px rgb(0 0 0 / 0.18),        /* soft inner shadow at the bottom */
+    inset 1.5px 0 0 -0.5px rgb(255 70 90 / 0.22),    /* dispersion: warm fringe on one side */
+    inset -1.5px 0 0 -0.5px rgb(70 150 255 / 0.22);  /* … cool fringe on the other */
+  transform-origin: center;
+  transition: transform var(--md-spring-fast-spatial-duration) var(--md-spring-fast-spatial);
+}
+
+/* --- Hover: the glass swells a little and the light follows the pointer -- */
+@media (hover: hover) {
+  button:not(.no-glass):hover:not(:disabled) { scale: 1.03; }
+}
+
+/* --- Press: a liquid "squish" that springs back with a wobble ------------
+   Going INTO the pressed state uses a quick effect curve; coming OUT uses
+   the base rule's bouncy fast-spatial spring, which creates the wobble. */
+button:not(.no-glass):is(:active, .lg-pressed):not(:disabled)::before,
+button:not(.no-glass):is(:active, .lg-pressed):not(:disabled)::after {
+  transform: scale(1.04, 0.94);
+  transition-duration: var(--md-spring-fast-effects-duration);
+  transition-timing-function: var(--md-spring-fast-effects);
+}
+button:not(.no-glass):is(:active, .lg-pressed):not(:disabled) { scale: 0.99; }
+
+button:disabled { cursor: not-allowed; opacity: 0.55; text-shadow: none; }
+
+/* --- Focus ring (M3 style, 3px primary with offset) ---------------------- */
+button:focus-visible {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: 3px;
+}
+
+/* ---------------------------------------------------------------------
+   VARIANTS
+   Tint strengths: clear glass stays at 6–10 %. The FILLED (primary) button
+   is "tinted glass" — sienna at 90 % so its white label passes AA on any
+   background, while edges still refract.
+   --------------------------------------------------------------------- */
+.btn-filled {
+  --lg-tint: color-mix(in srgb, color-mix(in oklab, var(--md-sys-color-primary) 92%, black) 90%, transparent);
+  --lg-label: var(--md-sys-color-on-primary);
+  --lg-glow: color-mix(in srgb, var(--md-sys-color-primary) 45%, transparent);
+  --lg-rim: rgb(255 255 255 / 0.35);
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.25);
+}
+/* Burnt-sienna accent (FAB, highlights): dark ink label, never white. */
+.btn-accent {
+  --lg-tint: color-mix(in srgb, var(--md-sys-color-secondary) 88%, transparent);
+  --lg-label: var(--md-sys-color-on-secondary);
+  --lg-glow: color-mix(in srgb, var(--md-sys-color-secondary) 45%, transparent);
+}
+.btn-tonal {
+  --lg-tint: color-mix(in srgb, var(--md-sys-color-secondary-container) 55%, transparent);
+  --lg-label: var(--md-sys-color-on-secondary-container);
+}
+.btn-outlined {
+  --lg-tint: var(--glass-tint-clear);
+  --lg-rim: var(--md-sys-color-outline);
+}
+.btn-text {
+  --lg-tint: rgb(255 255 255 / 0.04);
+  --lg-label: var(--md-sys-color-primary);
+  --lg-rim: rgb(255 255 255 / 0.35);
+  padding-inline: var(--space-4);
+  text-shadow: none;
+}
+.btn-danger {
+  --lg-tint: color-mix(in srgb, var(--md-sys-color-error) 90%, transparent);
+  --lg-label: var(--md-sys-color-on-error);
+  --lg-glow: color-mix(in srgb, var(--md-sys-color-error) 40%, transparent);
+  --lg-rim: rgb(255 255 255 / 0.35);
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.25);
+}
+.btn-small { padding-inline: var(--space-4); font-size: var(--label-m-size); } /* stays 48px tall: touch target */
+.btn-block { inline-size: 100%; }
+.btn-large { min-block-size: 56px; padding-inline: var(--space-6); font-size: var(--title-m-size); }
+
+/* Over photos and video (hero, mission): labels sit on busy backgrounds,
+   so clear buttons get a slightly stronger tint and a text backing. */
+.on-media button.btn-outlined,
+.on-media button.btn-text {
+  --lg-tint: rgb(255 255 255 / 0.12);
+  --lg-label: #fff;
+  --lg-rim: rgb(255 255 255 / 0.7);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.65), 0 0 12px rgb(0 0 0 / 0.35);
+}
+
+/* Icon buttons */
+.icon-btn {
+  padding: 0;
+  inline-size: var(--touch-target);
+  block-size: var(--touch-target);
+}
+.icon-btn svg { inline-size: 24px; block-size: 24px; }
+
+/* FAB: large, burnt-sienna glass, squircle-ish corners */
+.fab {
+  min-block-size: 64px;
+  padding-inline: var(--space-5);
+  border-radius: var(--shape-lg-increased);
+  font-size: var(--title-m-size);
+}
+
+/* ---------------------------------------------------------------------
+   SEGMENTED GROUPS with a sliding glass pill
+   (portal navigation, language switcher, role tabs, period tabs,
+   payment methods). The buttons themselves become transparent; one
+   shared .liquid-lens glides between them (liquid-glass.js).
+   --------------------------------------------------------------------- */
+.liquid-group { position: relative; isolation: isolate; }
+.liquid-group > button:not(.no-glass) {
+  z-index: 1;
+  scale: 1 !important;
+  text-shadow: none;
+}
+.liquid-group > button:not(.no-glass)::before,
+.liquid-group > button:not(.no-glass)::after { display: none; }
+/* Hover feedback inside a group: a soft M3 state layer instead of glass */
+.liquid-group > button:not(.no-glass):hover:not(.active) {
+  background: color-mix(in srgb, var(--md-sys-color-on-surface) var(--state-hover-pct, 8%), transparent);
+}
+
+.liquid-lens {
+  /* left/top (not logical) on purpose: JS positions it from offsetLeft,
+     which is always measured from the physical left edge, also in RTL. */
+  inset: auto;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  display: block;
+  margin: 0;
+  border-radius: var(--lens-radius, var(--shape-full));
+  --lg-tint: color-mix(in srgb, var(--md-sys-color-secondary-container) 72%, transparent);
+  transition: none;                    /* moved by the spring in JS */
+  transform-origin: 0 0;
+}
+.liquid-lens::after { z-index: 0; }
+.lang-switch .liquid-lens { --lg-tint: color-mix(in srgb, var(--md-sys-color-primary-container) 75%, transparent); }
+.role-tabs .liquid-lens,
+.period-tabs .liquid-lens { --lg-tint: color-mix(in srgb, var(--md-sys-color-primary) 88%, transparent); --lg-rim: rgb(255 255 255 / 0.4); }
+.role-tabs > button.active,
+.period-tabs > button.active { color: var(--md-sys-color-on-primary); }
+.payment-methods .liquid-lens { --lens-radius: var(--shape-lg); --lg-tint: color-mix(in srgb, var(--md-sys-color-primary-container) 70%, transparent); }
+
+/* ---------------------------------------------------------------------
+   ACCESSIBILITY AND FALLBACKS
+   --------------------------------------------------------------------- */
+/* "Reduce motion": no squish, swell or stretch — quick fades only. */
+@media (prefers-reduced-motion: reduce) {
+  button:not(.no-glass),
+  button:not(.no-glass)::before,
+  button:not(.no-glass)::after {
+    transition: color 120ms linear, background-color 120ms linear, opacity 120ms linear !important;
+    transform: none !important;
+    scale: 1 !important;
+  }
+}
+
+/* "Reduce transparency": glass becomes solid tonal M3 buttons. */
+@media (prefers-reduced-transparency: reduce) {
+  button:not(.no-glass)::before,
+  .liquid-lens {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background: var(--md-sys-color-secondary-container);
+  }
+  button:not(.no-glass) { --lg-label: var(--md-sys-color-on-secondary-container); text-shadow: none; }
+  button:not(.no-glass)::after { background: none; box-shadow: inset 0 0 0 1px var(--md-sys-color-outline-variant); }
+  .btn-filled::before { background: var(--md-sys-color-primary) !important; }
+  .btn-filled { --lg-label: var(--md-sys-color-on-primary); }
+  .btn-accent::before { background: var(--md-sys-color-secondary) !important; }
+  .btn-accent { --lg-label: var(--md-sys-color-on-secondary); }
+  .btn-danger::before { background: var(--md-sys-color-error) !important; }
+  .btn-danger { --lg-label: var(--md-sys-color-on-error); }
+  .btn-outlined::before, .btn-text::before { background: transparent; }
+  .btn-text { --lg-label: var(--md-sys-color-primary); }
+  .liquid-group > button:not(.no-glass) { --lg-label: var(--md-sys-color-on-surface); }
+  .role-tabs .liquid-lens, .period-tabs .liquid-lens { background: var(--md-sys-color-primary); }
+}
+/* No backdrop-filter at all (very old browsers): solid tints still read well. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  button:not(.no-glass)::before { background: color-mix(in srgb, var(--md-sys-color-surface-container-highest) 85%, transparent); }
+  .btn-filled::before { background: var(--md-sys-color-primary); }
+}
+/* Windows High Contrast: drop decoration, keep real borders. */
+@media (forced-colors: active) {
+  button:not(.no-glass)::before, button:not(.no-glass)::after, .liquid-lens { display: none; }
+  button:not(.no-glass) { border: 1px solid ButtonText; }
+  .liquid-group > button.active { outline: 2px solid Highlight; outline-offset: -3px; }
+}

@@ -19,6 +19,8 @@ const MIME = {
   '.mp4': 'video/mp4',
   '.jpg': 'image/jpeg',
   '.vtt': 'text/vtt; charset=utf-8',
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff',
 };
 
 const { db, file: DB_FILE } = await openDatabase(ROOT);
