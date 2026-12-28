@@ -42,6 +42,14 @@
 }
 */
 
+/* Koshimis: Sonatika's own script (Private Use Area U+E000 to U+E049) */
+@font-face {
+  font-family: "Koshimis";
+  src: url("/assets/fonts/Koshimis.ttf") format("truetype");
+  font-display: block;
+  unicode-range: U+0020, U+E000-E049;
+}
+
 /* ---------------------------------------------------------------------
    2. FONT STACKS
    Latin fonts usually have no Tamil or Arabic letters. The browser picks
@@ -55,7 +63,9 @@
   /* ===== FILL IN: MY FONTS ===== */
   --font-display: "MyDisplayFont", "Roboto Flex", "Noto Kufi Arabic", "Noto Sans Tamil", system-ui, sans-serif;  /* big expressive headlines   */
   --font-body:    "MyBodyFont", "Roboto Flex", "Noto Sans Arabic", "Noto Sans Tamil", system-ui, sans-serif;     /* paragraphs, labels, buttons */
+  --font-brand: var(--font-display);  /* only the board's name in the header */
   /* ============================== */
+  --font-koshimis: "Koshimis", var(--font-body);
   --font-mono: ui-monospace, "Cascadia Code", "Roboto Mono", monospace;
 }
 

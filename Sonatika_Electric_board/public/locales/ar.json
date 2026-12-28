@@ -3,8 +3,6 @@
   "app": {
     "name": "هيئة كهرباء سوناتيكا",
     "short": "كهرباء سوناتيكا",
-    "altName": "Sonatika Electricity Board",
-    "altNameLang": "en",
     "boardCaps": "الهيئة الوطنية للكهرباء",
     "description": "هيئة كهرباء سوناتيكا — مشروع النشاط الداخلي لمادة علوم الحاسوب للصف الثاني عشر."
   },
