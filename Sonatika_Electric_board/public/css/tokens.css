@@ -294,7 +294,9 @@
   --state-pressed: 0.12;
 
   /* Sizes */
-  --top-bar-height: 134px;
+  --top-bar-height: calc(120px * var(--brand-scale));
+  --brand-scale: 1;            /* size of the header emblem, names and curve together */
+  --brand-overhang: calc(66px * var(--brand-scale));  /* how far the emblem hangs below the bar */
   --bottom-bar-height: 80px;
   --rail-width: 104px;
   --rail-width-expanded: 280px;

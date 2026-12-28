@@ -99,20 +99,20 @@ function renderChrome() {
   if (sig !== contextSig) { chromeEl.querySelector('#top-context').innerHTML = contextMarkup(); contextSig = sig; }
   glassSync();
 }
-// The board's name in Sonatika's three official languages. The header shows the
-// current language large and the others below it. Koshimis letters are Private
-// Use characters, so they need the Koshimis font (typography.css) and a spoken label.
+// Header lockup: the board's name in Sonatika's three official languages, always in
+// the same order. Koshimis letters are Private Use characters, so they need the
+// Koshimis font (typography.css) and a spoken label.
 const KOSHIMIS_NAME = '\uE021\uE039\uE016\uE030\uE014\uE031\uE010\uE030 \uE010\uE016\uE040\uE022\uE031 \uE01E\uE041\uE016\uE01A\uE031\uE016';  // Sonatika Ganshi Banavina (keys: sOnaTika knxSi phnvin)
-const OFFICIAL_NAMES = { ta: 'சோனாடிகா மின்சார வாரியம்', en: 'Sonatika Electricity Board' };
-function brandNames() {
-  const others = Object.entries(OFFICIAL_NAMES).filter(([lang]) => lang !== I18N.lang);
-  return `<span class="brand-koshimis" lang="art-x-koshimis" dir="ltr" role="img" aria-label="Sonatika Ganshi Banavina">${KOSHIMIS_NAME}</span>${others.map(([lang, name]) => `<span class="brand-alt" lang="${lang}" dir="ltr">${name}</span>`).join('')}`;
-}
+const BRAND_NAMES = `<span class="brand-koshimis" lang="art-x-koshimis" role="img" aria-label="Sonatika Ganshi Banavina">${KOSHIMIS_NAME}</span><strong class="brand-en" lang="en">Sonatika Electricity Board</strong><span class="brand-ta" lang="ta">சோனாடிகா மின்சார வாரியம்</span>`;
+// Header outline: wraps round the emblem, then sweeps up into a straight line (y = 120)
+const BAR_CURVE = 'M95 0A95 95 0 0 0 0 95A95 95 0 0 0 149.5 172.8C202 135 225 120 290 120';
+const BAR_PANEL = `<div class="bar-panel" aria-hidden="true"><svg viewBox="0 0 290 192"><path class="bar-fill" d="${BAR_CURVE}V0Z"/><path class="bar-line" d="M-200 0H95${BAR_CURVE.slice(5)}"/></svg></div>`;
 function chromeMarkup() {
   return `<details class="govt-banner"><summary><span class="govt-banner-summary"><span class="govt-seal"><img src="/assets/govt-logo-mark.png" alt="${esc(t('govt.emblemAlt'))}" width="40" height="40"></span><span>${t('govt.banner')}</span></span><span class="govt-identify">${t('govt.identify')}${icon('expand', 'govt-chevron')}</span></summary>
   <div class="govt-guidance"><div class="govt-guidance-grid"><section>${icon('account_balance', 'govt-guidance-icon')}<div><h2>${t('govt.linksTitle')}</h2><p>${t('govt.linksBody')} <a href="#services">${t('govt.trusted')}</a></p></div></section><section>${icon('lock', 'govt-guidance-icon')}<div><h2>${t('govt.httpsTitle')}</h2><p>${t('govt.httpsBody')}</p></div></section></div></div></details>
   <header class="top-bar">
-    <div class="brand"><img class="brand-emblem" src="/assets/emblem-large.png" alt="" width="96" height="109"><span class="brand-text"><strong>${t('app.name')}</strong>${brandNames()}</span></div>
+    ${BAR_PANEL}
+    <div class="brand"><img class="brand-emblem" src="/assets/emblem-large.png" alt="" width="150" height="170"><span class="brand-text" dir="ltr">${BRAND_NAMES}</span></div>
     <div class="top-actions">
       <div class="lang-switch" role="group" aria-label="${esc(t('a11y.language'))}" data-glass-key="lang">${I18N.SUPPORTED.map(l => `<button type="button" data-set-lang="${l}" lang="${l}" aria-pressed="false">${t(`lang.${l}`)}</button>`).join('')}</div>
       <button type="button" class="icon-btn btn-outlined" data-theme-toggle></button>

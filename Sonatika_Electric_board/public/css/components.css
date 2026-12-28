@@ -89,22 +89,46 @@ a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visibl
 
 .top-bar {
   position: sticky; inset-block-start: 0; z-index: 40;
-  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
-  gap: var(--space-3) var(--space-4);
-  min-block-size: var(--top-bar-height);
-  padding: var(--space-3) var(--gutter);
-  background: var(--md-sys-color-surface-container);
-  border-block-end: 1px solid var(--md-sys-color-outline-variant);
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding-inline: var(--gutter);
 }
-.brand { display: flex; align-items: center; gap: var(--space-4); min-inline-size: 0; }
-.brand-emblem { inline-size: 96px; block-size: 109px; object-fit: contain; flex: none; }
-.brand-text { display: grid; gap: 2px; min-inline-size: 0; }
-.brand-text strong { font: 750 1.75rem/1.15 var(--font-brand); letter-spacing: -0.01em; color: var(--md-sys-color-primary); }
-.brand-text span { color: var(--md-sys-color-on-surface-variant); }
-.brand-text .brand-koshimis { font: 400 1.625rem/1.3 var(--font-koshimis); letter-spacing: 0; color: var(--md-sys-color-on-surface); }
-.brand-text .brand-alt { font-size: var(--body-l-size); line-height: 1.4; }
-[dir="rtl"] .brand-text span { text-align: right; }
-[dir="rtl"] .brand-text .brand-alt { line-height: 1.2; }
+/* The panel behind the header. The SVG draws the curve round the emblem;
+   ::after carries the straight part to the edge; ::before fills the extra
+   row above it on small screens. All sizes follow --brand-scale. */
+.bar-panel {
+  --bar-line: 2px solid var(--md-sys-color-primary);
+  --bar-start: calc(var(--gutter) - 20px * var(--brand-scale));
+  --bar-row: calc(120px * var(--brand-scale));
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+}
+.bar-panel svg {
+  position: absolute; inset-inline-start: var(--bar-start); inset-block-end: calc(-72px * var(--brand-scale));
+  inline-size: calc(290px * var(--brand-scale)); block-size: calc(192px * var(--brand-scale)); overflow: visible;
+}
+.bar-fill { fill: var(--md-sys-color-surface-container); }
+.bar-line { fill: none; stroke: var(--md-sys-color-primary); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.bar-panel::before, .bar-panel::after { content: ""; position: absolute; inset-inline-end: 0; background: var(--md-sys-color-surface-container); }
+.bar-panel::before { inset-inline-start: 0; inset-block: 0 var(--bar-row); }
+.bar-panel::after {
+  inset-inline-start: calc(var(--bar-start) + 290px * var(--brand-scale) - 1px); inset-block-end: -1px;
+  block-size: calc(var(--bar-row) + 1px); border-block-end: var(--bar-line);
+}
+[dir="rtl"] .bar-panel svg { scale: -1 1; }
+
+.brand {
+  position: relative; display: flex; align-items: center; min-inline-size: 0;
+  block-size: calc(120px * var(--brand-scale)); padding-inline-start: calc(178px * var(--brand-scale));
+}
+.brand-emblem {
+  position: absolute; inset-inline-start: 0; inset-block-start: calc(6px * var(--brand-scale));
+  inline-size: calc(150px * var(--brand-scale)); block-size: calc(170px * var(--brand-scale)); object-fit: contain;
+}
+.brand-text { display: grid; gap: calc(3px * var(--brand-scale)); white-space: nowrap; }
+[dir="rtl"] .brand-text { text-align: right; }
+.brand-text .brand-koshimis { font: 400 calc(36px * var(--brand-scale))/1.2 var(--font-koshimis); letter-spacing: 0; color: var(--md-sys-color-on-surface); }
+.brand-text .brand-en { font: 750 calc(12px + 10px * var(--brand-scale))/1.2 var(--font-brand); color: var(--md-sys-color-primary); }
+.brand-text .brand-ta { font: 500 calc(8px + 9px * var(--brand-scale))/1.4 "Noto Sans Tamil", var(--font-body); color: var(--md-sys-color-on-surface-variant); }
 .top-actions { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; justify-content: flex-end; }
 .top-context { display: flex; align-items: center; gap: var(--space-2); }
 
@@ -179,7 +203,12 @@ a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visibl
     position: sticky; inset-block-start: var(--top-bar-height); z-index: 30;   /* above page content, so the FAB menu is too */
     block-size: calc(100dvh - var(--top-bar-height)); overflow-y: auto;
     border-inline-end: 1px solid var(--md-sys-color-outline-variant);
+    padding-block-start: var(--brand-overhang);   /* the emblem hangs over this corner */
   }
+}
+/* Narrow rail: the header curve reaches past it, so start the page lower */
+@media (min-width: 600px) and (max-width: 1239px) {
+  body[data-screen="portal"] #app { padding-block-start: var(--space-5); }
 }
 /* Expanded rail on large screens: icon + label side by side */
 @media (min-width: 1240px) {
@@ -445,6 +474,7 @@ dialog::backdrop { background: rgb(0 0 0 / 0.32); }
   border-radius: var(--shape-xxl);
   display: grid; align-items: end;
   padding: clamp(24px, 4vw, 56px);
+  padding-block-start: calc(var(--brand-overhang) + 24px);   /* keep the card clear of the emblem */
   background: var(--md-sys-color-primary-container);
 }
 .hero-bg { position: absolute; inset: 0; z-index: -3; inline-size: 100%; block-size: 100%; object-fit: cover; }
@@ -709,41 +739,28 @@ dialog.video-modal { inline-size: min(980px, calc(100vw - 24px)); padding: var(-
 .billing-ledger + .billing-ledger { margin-block-start: 0; }
 
 /* ---------- 14. RESPONSIVE, MOTION, PRINT ------------------------------- */
-/* Tablets and small laptops: smaller emblem so the header stays on one row */
-@media (max-width: 1099px) {
-  :root { --top-bar-height: 106px; }
-  .brand { gap: var(--space-3); }
-  .brand-emblem { inline-size: 72px; block-size: 82px; }
-  .brand-text strong { font-size: 1.25rem; }
-  .brand-text .brand-koshimis { font-size: 1.25rem; }
-  .brand-text .brand-alt { font-size: var(--body-m-size); }
+@media (max-width: 1279px) {
+  :root { --brand-scale: 0.8; }
+  .top-bar .user-chip-text { display: none; }
+}
+/* Not enough room for one row: buttons above, emblem and names below */
+@media (max-width: 1199px) {
+  :root { --top-bar-height: 0px; }   /* the bar scrolls away here, so nothing sits under it */
+  .top-bar { position: relative; flex-direction: column-reverse; align-items: flex-start; padding-block-start: var(--space-2); }
+  .top-actions { align-self: flex-end; }
 }
 @media (max-width: 839px) {
-  .top-bar { position: relative; }   /* two rows here, too tall to stay stuck */
   .vision-badge { position: relative; inset: auto; justify-self: end; align-self: start; inline-size: min(240px, 55vw); order: -1; margin-block-end: var(--space-2); }
   .hero { align-items: stretch; align-content: space-between; gap: var(--space-5); }
 }
 @media (max-width: 599px) {
-  :root { --top-bar-height: 64px; }
+  :root { --brand-scale: 0.62; }
+  .brand-text .brand-koshimis { font-size: min(22px, 5vw); }
+  .brand-text .brand-en { font-size: min(18px, 4.6vw); }
+  .brand-text .brand-ta { font-size: min(14px, 3.6vw); }
   .hide-compact { display: none !important; }
-  .brand { gap: var(--space-3); }
-  .brand-text strong { font-size: 1.125rem; }
-  .brand-text .brand-koshimis { font-size: 1.125rem; }
-  .brand-text .brand-alt { font-size: var(--body-s-size); }
-  .brand-emblem { inline-size: 64px; block-size: 73px; }
-  /* Phones: two compact rows — brand + account actions, then language + theme */
-  .top-bar {
-    position: relative;
-    display: grid; grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "brand context" "lang theme";
-    gap: var(--space-2); padding-block: var(--space-2);
-  }
-  .top-actions { display: contents; }
-  .brand { grid-area: brand; }
-  .top-context { grid-area: context; }
-  .lang-switch { grid-area: lang; justify-self: start; }
-  .top-bar [data-theme-toggle] { grid-area: theme; }
-  .brand-text strong { line-height: 1.2; }
+  .top-actions { align-self: stretch; justify-content: space-between; flex-wrap: nowrap; }
+  body[data-screen="portal"] #app { padding-block-start: calc(var(--brand-overhang) - var(--space-4)); }
   .hero { margin-inline: var(--space-2); border-radius: var(--shape-xl-increased); padding: var(--space-4); }
   .hero-cta > button { flex: 1 1 100%; }
   .hero-card { padding: var(--space-4); border-radius: var(--shape-xl); }
@@ -756,6 +773,13 @@ dialog.video-modal { inline-size: min(980px, calc(100vw - 24px)); padding: var(-
   .login-card { padding: var(--space-5) var(--space-4); }
   .govt-banner-summary { font-size: 0.75rem; }
   .govt-identify { font-size: 0.75rem; padding: 4px 10px; }
+}
+/* Small phones: keep language, theme, avatar and sign-out on one row */
+@media (max-width: 419px) {
+  .top-actions, .top-context { gap: 4px; }
+  .lang-switch { padding: 2px; gap: 0; }
+  .lang-switch > button { min-inline-size: 40px; padding-inline: 8px; font-size: 0.75rem; }
+  .top-bar .avatar { inline-size: 36px; block-size: 36px; }
 }
 @media (min-width: 1440px) {
   :root { --gutter: 56px; }
