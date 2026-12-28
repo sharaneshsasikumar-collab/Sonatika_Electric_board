@@ -104,9 +104,11 @@ function renderChrome() {
 // Koshimis font (typography.css) and a spoken label.
 const KOSHIMIS_NAME = '\uE021\uE039\uE016\uE030\uE014\uE031\uE010\uE030 \uE010\uE016\uE040\uE022\uE031 \uE01E\uE041\uE016\uE01A\uE031\uE016';  // Sonatika Ganshi Banavina (keys: sOnaTika knxSi phnvin)
 const BRAND_NAMES = `<span class="brand-koshimis" lang="art-x-koshimis" role="img" aria-label="Sonatika Ganshi Banavina">${KOSHIMIS_NAME}</span><strong class="brand-en" lang="en">Sonatika Electricity Board</strong><span class="brand-ta" lang="ta">சோனாடிகா மின்சார வாரியம்</span>`;
-// Header outline: wraps round the emblem, then sweeps up into a straight line (y = 120)
-const BAR_CURVE = 'M95 0A95 95 0 0 0 0 95A95 95 0 0 0 149.5 172.8C202 135 225 120 290 120';
-const BAR_PANEL = `<div class="bar-panel" aria-hidden="true"><svg viewBox="0 0 290 192"><path class="bar-fill" d="${BAR_CURVE}V0Z"/><path class="bar-line" d="M-200 0H95${BAR_CURVE.slice(5)}"/></svg></div>`;
+// Header outline: comes in from the screen edge, dips under the emblem, then sweeps up
+// into a straight line (y = 120). A lightning bolt runs along it; the same path is the
+// bolt's offset-path in components.css (--bar-path), so change both together.
+const BAR_LINE = 'M-60 140C-25 158 30 190 95 190A95 95 0 0 0 149.5 172.8C202 135 225 120 290 120H6000';
+const BAR_PANEL = `<div class="bar-panel" aria-hidden="true"><svg viewBox="0 0 290 192"><path class="bar-fill" d="${BAR_LINE}V-1H-60Z"/><path class="bar-line" d="${BAR_LINE}"/><path class="bar-spark" d="${BAR_LINE}"/><path class="bar-bolt" d="M3-17-10 3H-1L-4 17 10-4H1Z"/></svg></div>`;
 function chromeMarkup() {
   return `<details class="govt-banner"><summary><span class="govt-banner-summary"><span class="govt-seal"><img src="/assets/govt-logo-mark.png" alt="${esc(t('govt.emblemAlt'))}" width="40" height="40"></span><span>${t('govt.banner')}</span></span><span class="govt-identify">${t('govt.identify')}${icon('expand', 'govt-chevron')}</span></summary>
   <div class="govt-guidance"><div class="govt-guidance-grid"><section>${icon('account_balance', 'govt-guidance-icon')}<div><h2>${t('govt.linksTitle')}</h2><p>${t('govt.linksBody')} <a href="#services">${t('govt.trusted')}</a></p></div></section><section>${icon('lock', 'govt-guidance-icon')}<div><h2>${t('govt.httpsTitle')}</h2><p>${t('govt.httpsBody')}</p></div></section></div></div></details>

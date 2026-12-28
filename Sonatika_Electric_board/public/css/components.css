@@ -93,26 +93,42 @@ a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visibl
   gap: var(--space-2) var(--space-4);
   padding-inline: var(--gutter);
 }
-/* The panel behind the header. The SVG draws the curve round the emblem;
-   ::after carries the straight part to the edge; ::before fills the extra
-   row above it on small screens. All sizes follow --brand-scale. */
+/* The panel behind the header. The SVG draws the outline and its fill, and runs on
+   past the screen edge (clipped here); ::before fills the extra row above it on
+   small screens. All sizes follow --brand-scale. */
 .bar-panel {
-  --bar-line: 2px solid var(--md-sys-color-primary);
-  --bar-start: calc(var(--gutter) - 20px * var(--brand-scale));
-  --bar-row: calc(120px * var(--brand-scale));
+  --bar-path: path("M-60 140C-25 158 30 190 95 190A95 95 0 0 0 149.5 172.8C202 135 225 120 290 120H6000");
+  --bar-run: calc((100vw + 200px) / var(--brand-scale));   /* distance the bolt travels */
   position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  overflow-x: clip; overflow-y: visible;
+}
+.bar-panel::before {
+  content: ""; position: absolute; inset-inline: 0; inset-block: 0 calc(120px * var(--brand-scale));
+  background: var(--md-sys-color-surface-container);
 }
 .bar-panel svg {
-  position: absolute; inset-inline-start: var(--bar-start); inset-block-end: calc(-72px * var(--brand-scale));
+  position: absolute; inset-inline-start: calc(var(--gutter) - 20px * var(--brand-scale)); inset-block-end: calc(-72px * var(--brand-scale));
   inline-size: calc(290px * var(--brand-scale)); block-size: calc(192px * var(--brand-scale)); overflow: visible;
 }
 .bar-fill { fill: var(--md-sys-color-surface-container); }
 .bar-line { fill: none; stroke: var(--md-sys-color-primary); stroke-width: 2px; vector-effect: non-scaling-stroke; }
-.bar-panel::before, .bar-panel::after { content: ""; position: absolute; inset-inline-end: 0; background: var(--md-sys-color-surface-container); }
-.bar-panel::before { inset-inline-start: 0; inset-block: 0 var(--bar-row); }
-.bar-panel::after {
-  inset-inline-start: calc(var(--bar-start) + 290px * var(--brand-scale) - 1px); inset-block-end: -1px;
-  block-size: calc(var(--bar-row) + 1px); border-block-end: var(--bar-line);
+/* Electricity: a bolt with a glowing tail. Both cover --bar-run in the same time. */
+.bar-spark {
+  fill: none; stroke: #ffc400; stroke-width: 4px; stroke-linecap: round;
+  stroke-dasharray: 110px 9000px; stroke-dashoffset: 110px;
+  animation: bar-spark 6s linear infinite;
+}
+.bar-bolt {
+  fill: #ffd21f; stroke: #5a2a00; stroke-width: 1.5px; stroke-linejoin: round;
+  offset-path: var(--bar-path); offset-rotate: 0deg; offset-distance: 0px;
+  filter: drop-shadow(0 0 5px #ffc400);
+  animation: bar-bolt 6s linear infinite;
+}
+@keyframes bar-spark { to { stroke-dashoffset: calc(110px - var(--bar-run)); } }
+@keyframes bar-bolt { to { offset-distance: var(--bar-run); } }
+@media (prefers-reduced-motion: reduce) {
+  .bar-spark { display: none; }
+  .bar-bolt { animation: none; offset-distance: 420px; }   /* parked on the line, no movement */
 }
 [dir="rtl"] .bar-panel svg { scale: -1 1; }
 
