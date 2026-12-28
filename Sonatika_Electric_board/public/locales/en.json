@@ -2,8 +2,6 @@
   "app": {
     "name": "Sonatika Electricity Board",
     "short": "Sonatika EB",
-    "altName": "சோனாடிகா மின்சார வாரியம்",
-    "altNameLang": "ta",
     "boardCaps": "National Electricity Board",
     "description": "Sonatika Electricity Board — Class XII Computer Science internal activity project."
   },
